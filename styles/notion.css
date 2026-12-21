@@ -254,30 +254,19 @@
 }
 
 .notion-page-cover-wrapper {
-  max-width: var(--column-width);
-  margin: 24px auto 0;
-  border-radius: 6px;
+  /* full-bleed: the cover is the one deliberate visual element on a page */
+  width: 100%;
+  max-width: none;
+  margin: 24px 0 0;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .notion-page-cover-wrapper,
 .notion-page-cover-wrapper img {
-  height: 240px !important;
-  min-height: 240px !important;
-  max-height: 240px !important;
-}
-
-@media only screen and (max-width: 688px) {
-  .notion-page-cover-wrapper {
-    max-width: calc(100% - 2 * var(--column-padding));
-  }
-
-  .notion-page-cover-wrapper,
-  .notion-page-cover-wrapper img {
-    height: 180px !important;
-    min-height: 180px !important;
-    max-height: 180px !important;
-  }
+  height: clamp(220px, 36vh, 400px) !important;
+  min-height: clamp(220px, 36vh, 400px) !important;
+  max-height: clamp(220px, 36vh, 400px) !important;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -297,24 +286,6 @@
   align-items: center;
   padding: 0;
   min-height: 23px;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Legacy: header. Replaced in Phase 5.                                        */
-/* -------------------------------------------------------------------------- */
-
-.notion-header .notion-nav-header {
-  max-width: 1100px;
-  margin: 0 auto;
-  overflow-x: auto;
-}
-
-.notion-nav-header-rhs {
-  gap: 0.5rem;
-}
-
-.notion-header {
-  background: var(--color-bg);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -437,4 +408,18 @@
 
 .notion-collection-row {
   padding-bottom: 1em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Post byline (replaces the Notion property table on posts)                  */
+/* -------------------------------------------------------------------------- */
+
+.post-byline {
+  width: 100%;
+  margin: -0.35em 0 1.75em !important;
+  font-family: var(--font-sans-stack);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-muted);
+  font-feature-settings: 'tnum';
 }

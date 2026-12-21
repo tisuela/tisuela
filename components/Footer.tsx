@@ -1,84 +1,47 @@
 import * as React from 'react'
 
 import * as config from '@/lib/config'
-import { GitHubIcon } from '@/lib/icons/github'
-import { LinkedInIcon } from '@/lib/icons/linkedin'
-import { MoonIcon } from '@/lib/icons/moon'
-import { SunIcon } from '@/lib/icons/sun'
-import { TwitterIcon } from '@/lib/icons/twitter'
-import { useDarkMode } from '@/lib/use-dark-mode'
 
 import styles from './styles.module.css'
 
+const links = [
+  config.github && {
+    label: 'GitHub',
+    href: `https://github.com/${config.github}`
+  },
+  config.linkedin && {
+    label: 'LinkedIn',
+    href: `https://www.linkedin.com/in/${config.linkedin}`
+  },
+  { label: 'RSS', href: '/feed' }
+].filter(Boolean) as Array<{ label: string; href: string }>
+
 export function FooterImpl() {
-  const { hasMounted, isDarkMode, toggleDarkMode } = useDarkMode()
   const currentYear = new Date().getFullYear()
 
-  const onToggleDarkMode = React.useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      e.preventDefault()
-      toggleDarkMode()
-    },
-    [toggleDarkMode]
-  )
-
   return (
-    <footer className={styles.footer}>
-      <div className={styles.copyright}>
-        Copyright {currentYear} {config.author}
-      </div>
+    <footer className={styles.siteFooter}>
+      <span>
+        © {currentYear} {config.author}
+      </span>
 
-      <div className={styles.settings}>
-        {hasMounted && (
-          <a
-            className={styles.toggleDarkMode}
-            href='#'
-            role='button'
-            onClick={onToggleDarkMode}
-            title='Toggle dark mode'
-          >
-            {isDarkMode ? <MoonIcon /> : <SunIcon />}
-          </a>
-        )}
-      </div>
+      <nav className={styles.footerLinks} aria-label='Elsewhere'>
+        {links.map(({ label, href }) => {
+          const isExternal = href.startsWith('http')
 
-      <div className={styles.social}>
-        {config.twitter && (
-          <a
-            className={styles.twitter}
-            href={`https://x.com/${config.twitter}`}
-            title={`X @${config.twitter}`}
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            <TwitterIcon />
-          </a>
-        )}
-
-        {config.github && (
-          <a
-            className={styles.github}
-            href={`https://github.com/${config.github}`}
-            title={`GitHub @${config.github}`}
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            <GitHubIcon />
-          </a>
-        )}
-
-        {config.linkedin && (
-          <a
-            className={styles.linkedin}
-            href={`https://www.linkedin.com/in/${config.linkedin}`}
-            title={`LinkedIn ${config.author}`}
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            <LinkedInIcon />
-          </a>
-        )}
-      </div>
+          return (
+            <a
+              key={label}
+              href={href}
+              {...(isExternal
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            >
+              {label}
+            </a>
+          )
+        })}
+      </nav>
     </footer>
   )
 }

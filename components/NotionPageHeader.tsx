@@ -1,9 +1,9 @@
 import type * as types from 'notion-types'
 import cs from 'classnames'
 import * as React from 'react'
-import { Breadcrumbs, Header, Search, useNotionContext } from 'react-notion-x'
+import { Header, useNotionContext } from 'react-notion-x'
 
-import { isSearchEnabled, navigationLinks, navigationStyle } from '@/lib/config'
+import { author, navigationLinks, navigationStyle } from '@/lib/config'
 import { MoonIcon } from '@/lib/icons/moon'
 import { SunIcon } from '@/lib/icons/sun'
 import { useDarkMode } from '@/lib/use-dark-mode'
@@ -13,27 +13,24 @@ import styles from './styles.module.css'
 function ToggleThemeButton() {
   const { hasMounted, isDarkMode, toggleDarkMode } = useDarkMode()
 
-  const onToggleTheme = React.useCallback(() => {
-    toggleDarkMode()
-  }, [toggleDarkMode])
-
   return (
     <button
       type='button'
-      className={cs(
-        'breadcrumb',
-        'button',
-        styles.toggleThemeButton,
-        !hasMounted && styles.hidden
-      )}
-      onClick={onToggleTheme}
-      aria-label='Toggle dark mode'
+      className={cs(styles.themeToggle, !hasMounted && styles.hidden)}
+      onClick={toggleDarkMode}
+      aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {hasMounted && isDarkMode ? <MoonIcon /> : <SunIcon />}
     </button>
   )
 }
 
+/**
+ * Quiet-column header: name on the left, plain text links and the theme
+ * toggle on the right. No bar, background or breadcrumbs. Wraps onto two
+ * rows on narrow phones instead of hiding links behind a menu.
+ */
 export function NotionPageHeader({
   block
 }: {
@@ -46,46 +43,42 @@ export function NotionPageHeader({
   }
 
   return (
-    <header className='notion-header'>
-      <div className='notion-nav-header'>
-        <Breadcrumbs block={block} rootOnly={true} />
+    <header className={styles.siteHeader}>
+      <components.PageLink href='/' className={styles.siteName}>
+        {author}
+      </components.PageLink>
 
-        <div className='notion-nav-header-rhs breadcrumbs'>
-          {navigationLinks
-            ?.map((link, index) => {
-              if (!link?.pageId && !link?.url) {
-                return null
-              }
+      <nav className={styles.siteNav} aria-label='Main'>
+        {navigationLinks?.map((link, index) => {
+          if (link?.pageId) {
+            return (
+              <components.PageLink
+                href={mapPageUrl(link.pageId)}
+                key={index}
+                className={styles.navLink}
+              >
+                {link.title}
+              </components.PageLink>
+            )
+          }
 
-              if (link.pageId) {
-                return (
-                  <components.PageLink
-                    href={mapPageUrl(link.pageId)}
-                    key={index}
-                    className={cs(styles.navLink, 'breadcrumb', 'button')}
-                  >
-                    {link.title}
-                  </components.PageLink>
-                )
-              } else {
-                return (
-                  <components.Link
-                    href={link.url}
-                    key={index}
-                    className={cs(styles.navLink, 'breadcrumb', 'button')}
-                  >
-                    {link.title}
-                  </components.Link>
-                )
-              }
-            })
-            .filter(Boolean)}
+          if (link?.url) {
+            return (
+              <components.Link
+                href={link.url}
+                key={index}
+                className={styles.navLink}
+              >
+                {link.title}
+              </components.Link>
+            )
+          }
 
-          <ToggleThemeButton />
+          return null
+        })}
 
-          {isSearchEnabled && <Search block={block} title={null} />}
-        </div>
-      </div>
+        <ToggleThemeButton />
+      </nav>
     </header>
   )
 }

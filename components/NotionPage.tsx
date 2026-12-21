@@ -4,7 +4,7 @@ import cs from 'classnames'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import { formatDate, getBlockTitle, getBlockValue } from 'notion-utils'
+import { getBlockTitle, getBlockValue } from 'notion-utils'
 import * as React from 'react'
 import BodyClassName from 'react-body-classname'
 import {
@@ -25,7 +25,7 @@ import { useDarkMode } from '@/lib/use-dark-mode'
 
 import { Footer } from './Footer'
 import { NotionPageHeader } from './NotionPageHeader'
-import { PageAside } from './PageAside'
+import { PostByline } from './PostByline'
 
 // -----------------------------------------------------------------------------
 // dynamic imports for optional components
@@ -133,89 +133,31 @@ function Tweet({ id }: { id: string }) {
   )
 }
 
-const formatNotionDate = (
-  dateInput: string,
-  _options: Intl.DateTimeFormatOptions = {}
-) => {
-  const parsedDate = new Date(dateInput)
-  if (Number.isNaN(parsedDate.getTime())) {
-    return dateInput
+/**
+ * react-notion-x renders a post's property table (tags, dates, etc.) through
+ * the Collection component, right below the title. Posts get a small date
+ * byline instead; real collection views render as usual.
+ */
+function CollectionOrByline(props: React.ComponentProps<typeof Collection>) {
+  const { block } = props
+
+  if (block?.type === 'page' && block.parent_table === 'collection') {
+    return <PostByline block={block} />
   }
 
-  return formatDate(parsedDate.getTime())
-}
-
-const propertyLastEditedTimeValue = (
-  {
-    block,
-    pageHeader
-  }: { block: Record<string, unknown>; pageHeader?: boolean },
-  defaultFn: () => React.ReactNode
-) => {
-  if (pageHeader && block?.last_edited_time) {
-    return `Last updated ${formatNotionDate(block.last_edited_time as string, {
-      month: 'long'
-    })}`
-  }
-
-  return defaultFn()
-}
-
-const propertyDateValue = (
-  {
-    data,
-    schema,
-    pageHeader
-  }: { data: unknown; schema: Record<string, string>; pageHeader?: boolean },
-  defaultFn: () => React.ReactNode
-) => {
-  if (pageHeader && schema?.name?.toLowerCase() === 'published') {
-    const dataArray = data as Array<unknown>
-    const publishDate = (dataArray?.[0] as Record<string, unknown>)?.[1] as
-      | Array<Record<string, unknown>>
-      | undefined
-    const startDate = publishDate?.[0]?.[1] as
-      | Record<string, unknown>
-      | undefined
-    const dateStr = startDate?.start_date as string | undefined
-
-    if (dateStr) {
-      return `${formatNotionDate(dateStr, {
-        month: 'long'
-      })}`
-    }
-  }
-
-  return defaultFn()
-}
-
-const propertyTextValue = (
-  {
-    schema,
-    pageHeader
-  }: { schema: Record<string, string>; pageHeader?: boolean },
-  defaultFn: () => React.ReactNode
-) => {
-  if (pageHeader && schema?.name?.toLowerCase() === 'author') {
-    return <b>{defaultFn()}</b>
-  }
-
-  return defaultFn()
+  return <Collection {...props} />
 }
 
 const notionRendererComponents: Partial<NotionComponents> = {
   nextImage: Image,
   nextLink: Link,
   Code,
-  Collection,
+  Collection: CollectionOrByline,
   Equation,
   Pdf,
   Modal,
   Tweet,
-  Header: NotionPageHeader,
-  propertyLastEditedTimeValue,
-  propertyTextValue,
-  propertyDateValue
+  Header: NotionPageHeader
 }
 
 export function NotionPage({
@@ -250,19 +192,6 @@ export function NotionPage({
 
   // const isRootPage =
   //   parsePageId(block?.id) === parsePageId(site?.rootNotionPageId)
-  const isBlogPost =
-    block?.type === 'page' && block?.parent_table === 'collection'
-
-  const showTableOfContents = !!isBlogPost
-  const minTableOfContentsItems = 3
-
-  const pageAside = React.useMemo(
-    () => (
-      <PageAside block={block!} recordMap={recordMap} isBlogPost={isBlogPost} />
-    ),
-    [block, recordMap, isBlogPost]
-  )
-
   const title = getBlockTitle(block, recordMap) || site.name
 
   React.useEffect(() => {
@@ -288,15 +217,13 @@ export function NotionPage({
         fullPage={!isLiteMode}
         previewImages={!!recordMap.preview_images}
         showCollectionViewDropdown={false}
-        showTableOfContents={showTableOfContents}
-        minTableOfContentsItems={minTableOfContentsItems}
+        showTableOfContents={false}
         defaultPageIcon={config.defaultPageIcon}
         defaultPageCover={config.defaultPageCover}
         defaultPageCoverPosition={config.defaultPageCoverPosition}
         mapPageUrl={siteMapPageUrl}
         mapImageUrl={mapImageUrl}
         searchNotion={config.isSearchEnabled ? searchNotion : undefined}
-        pageAside={pageAside}
         footer={<Footer />}
       />
     </>
