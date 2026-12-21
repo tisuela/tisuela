@@ -89,6 +89,28 @@ export async function resolveNotionPage(
     recordMap = await getPage(pageId)
   }
 
-  const props: PageProps = { site, recordMap, pageId }
+  const props: PageProps = {
+    site,
+    recordMap,
+    pageId,
+    siteMapPageIds: await getSiteMapPageIds()
+  }
   return { ...props, ...(await acl.pageAcl(props)) }
+}
+
+/**
+ * The site map is memoized per process and already loaded for any slug
+ * lookup, so this adds no Notion requests in the common case. If it fails,
+ * links fall back to bare slugs rather than failing the page.
+ */
+async function getSiteMapPageIds(): Promise<string[] | undefined> {
+  try {
+    const siteMap = await getSiteMap()
+    return Object.values(siteMap.canonicalPageMap).map((id) =>
+      parsePageId(id, { uuid: false })!
+    )
+  } catch (err: any) {
+    console.warn('unable to load site map for page links', err.message)
+    return undefined
+  }
 }

@@ -1,16 +1,45 @@
 import { type ExtendedRecordMap } from 'notion-types'
 import { parsePageId, uuidToId } from 'notion-utils'
 
-import { includeNotionIdInUrls } from './config'
+import { includeNotionIdInUrls, inversePageUrlOverrides } from './config'
 import { getCanonicalPageId } from './get-canonical-page-id'
 import { type Site } from './types'
 
-// include UUIDs in page URLs during local development but not in production
-// (they're nice for debugging and speed up local dev)
-const uuid = !!includeNotionIdInUrls
+/**
+ * Whether a page's URL needs its Notion ID appended so it can be resolved.
+ *
+ * The site map only crawls one level below the root page (deeper crawls hit
+ * Notion rate limits during builds), so a bare slug like `/the-design-of-work`
+ * only resolves for pages in the site map or pinned in `pageUrlOverrides`.
+ * Deeper pages (book chapters, pages under Projects) get `slug-<id>` URLs,
+ * which resolve directly by ID with no crawl at all.
+ *
+ * `siteMapPageIds` is undefined when the site map couldn't be loaded; slugs
+ * are used then, as before.
+ */
+function needsIdInUrl(
+  pageUuid: string,
+  siteMapPageIds?: ReadonlySet<string>
+): boolean {
+  if (includeNotionIdInUrls) {
+    return true
+  }
+
+  const id = uuidToId(pageUuid)
+  if (inversePageUrlOverrides[id] || !siteMapPageIds) {
+    return false
+  }
+
+  return !siteMapPageIds.has(id)
+}
 
 export const mapPageUrl =
-  (site: Site, recordMap: ExtendedRecordMap, searchParams: URLSearchParams) =>
+  (
+    site: Site,
+    recordMap: ExtendedRecordMap,
+    searchParams: URLSearchParams,
+    siteMapPageIds?: ReadonlySet<string>
+  ) =>
   (pageId = '') => {
     const pageUuid = parsePageId(pageId, { uuid: true })!
 
@@ -18,14 +47,20 @@ export const mapPageUrl =
       return createUrl('/', searchParams)
     } else {
       return createUrl(
-        `/${getCanonicalPageId(pageUuid, recordMap, { uuid })}`,
+        `/${getCanonicalPageId(pageUuid, recordMap, {
+          uuid: needsIdInUrl(pageUuid, siteMapPageIds)
+        })}`,
         searchParams
       )
     }
   }
 
 export const getCanonicalPageUrl =
-  (site: Site, recordMap: ExtendedRecordMap) =>
+  (
+    site: Site,
+    recordMap: ExtendedRecordMap,
+    siteMapPageIds?: ReadonlySet<string>
+  ) =>
   (pageId = '') => {
     const pageUuid = parsePageId(pageId, { uuid: true })!
 
@@ -33,7 +68,7 @@ export const getCanonicalPageUrl =
       return `https://${site.domain}`
     } else {
       return `https://${site.domain}/${getCanonicalPageId(pageUuid, recordMap, {
-        uuid
+        uuid: needsIdInUrl(pageUuid, siteMapPageIds)
       })}`
     }
   }

@@ -221,8 +221,10 @@ const notionRendererComponents: Partial<NotionComponents> = {
 export function NotionPage({
   site,
   recordMap,
-  pageId
-}: Required<Pick<types.PageProps, 'site' | 'recordMap' | 'pageId'>>) {
+  pageId,
+  siteMapPageIds
+}: Required<Pick<types.PageProps, 'site' | 'recordMap' | 'pageId'>> &
+  Pick<types.PageProps, 'siteMapPageIds'>) {
   const lite = useSearchParam('lite')
 
   // lite mode is for oembed
@@ -235,8 +237,13 @@ export function NotionPage({
     if (lite) params.lite = lite
 
     const searchParams = new URLSearchParams(params)
-    return mapPageUrl(site, recordMap, searchParams)
-  }, [site, recordMap, lite])
+    return mapPageUrl(
+      site,
+      recordMap,
+      searchParams,
+      siteMapPageIds && new Set(siteMapPageIds)
+    )
+  }, [site, recordMap, lite, siteMapPageIds])
 
   const keys = Object.keys(recordMap?.block || {})
   const block = getBlockValue(recordMap?.block?.[keys[0]!])!
