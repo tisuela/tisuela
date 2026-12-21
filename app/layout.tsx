@@ -12,22 +12,34 @@ import '@/styles/prism-theme.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
-import { Inter, Newsreader } from 'next/font/google'
+import localFont from 'next/font/local'
 
 import * as config from '@/lib/config'
 
 import { Providers } from './providers'
 
-const serif = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz'],
+// Newsreader and Inter (SIL Open Font License), latin subset, self-hosted from
+// app/fonts so builds and dev don't depend on reaching Google Fonts.
+const serif = localFont({
+  src: [
+    {
+      path: './fonts/newsreader-latin.woff2',
+      weight: '200 800',
+      style: 'normal'
+    },
+    {
+      path: './fonts/newsreader-latin-italic.woff2',
+      weight: '200 800',
+      style: 'italic'
+    }
+  ],
   variable: '--font-serif',
   display: 'swap'
 })
 
-const sans = Inter({
-  subsets: ['latin'],
+const sans = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '100 900',
   variable: '--font-sans',
   display: 'swap'
 })
