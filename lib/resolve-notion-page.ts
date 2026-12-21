@@ -98,19 +98,42 @@ export async function resolveNotionPage(
   return { ...props, ...(await acl.pageAcl(props)) }
 }
 
+// How long a request-time render waits for the site map before falling back
+const siteMapBudgetMs = 2000
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build'
+
 /**
- * The site map is memoized per process and already loaded for any slug
- * lookup, so this adds no Notion requests in the common case. If it fails,
- * links fall back to bare slugs rather than failing the page.
+ * IDs of the pages in the site map, so links to them can use bare slugs.
+ *
+ * The site map crawl is memoized per process but takes ~10s on a cold server,
+ * which would blow the function timeout. At request time it gets a short
+ * budget: if it isn't ready, links fall back to `slug-<id>` URLs (which always
+ * resolve) and the crawl keeps going for later renders. Builds wait for it so
+ * prerendered pages get clean slugs.
  */
 async function getSiteMapPageIds(): Promise<string[] | undefined> {
-  try {
-    const siteMap = await getSiteMap()
-    return Object.values(siteMap.canonicalPageMap).map((id) =>
+  const ids = getSiteMap().then((siteMap) =>
+    Object.values(siteMap.canonicalPageMap).map((id) =>
       parsePageId(id, { uuid: false })!
     )
-  } catch (err: any) {
+  )
+  const failed = ids.catch((err: any) => {
     console.warn('unable to load site map for page links', err.message)
     return undefined
+  })
+
+  if (isBuild) {
+    return failed
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = new Promise<undefined>((resolve) => {
+    timer = setTimeout(resolve, siteMapBudgetMs, undefined)
+  })
+
+  try {
+    return await Promise.race([failed, timedOut])
+  } finally {
+    clearTimeout(timer)
   }
 }

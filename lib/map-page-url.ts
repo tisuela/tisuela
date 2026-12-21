@@ -14,8 +14,8 @@ import { type Site } from './types'
  * Deeper pages (book chapters, pages under Projects) get `slug-<id>` URLs,
  * which resolve directly by ID with no crawl at all.
  *
- * `siteMapPageIds` is undefined when the site map couldn't be loaded; slugs
- * are used then, as before.
+ * `siteMapPageIds` is undefined when the site map couldn't be loaded in time;
+ * every page except pinned ones then gets an ID URL, which always resolves.
  */
 function needsIdInUrl(
   pageUuid: string,
@@ -26,11 +26,11 @@ function needsIdInUrl(
   }
 
   const id = uuidToId(pageUuid)
-  if (inversePageUrlOverrides[id] || !siteMapPageIds) {
+  if (inversePageUrlOverrides[id]) {
     return false
   }
 
-  return !siteMapPageIds.has(id)
+  return !siteMapPageIds?.has(id)
 }
 
 export const mapPageUrl =
