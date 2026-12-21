@@ -1,7 +1,5 @@
 // used for rendering equations (optional)
 import 'katex/dist/katex.min.css'
-// used for code syntax highlighting (optional)
-import 'prismjs/themes/prism-coy.css'
 // core styles shared by all of react-notion-x (required)
 import 'react-notion-x/styles.css'
 // global styles shared across the entire site
@@ -14,9 +12,25 @@ import '@/styles/prism-theme.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import { Inter, Newsreader } from 'next/font/google'
+
 import * as config from '@/lib/config'
 
 import { Providers } from './providers'
+
+const serif = Newsreader({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
+  variable: '--font-serif',
+  display: 'swap'
+})
+
+const sans = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap'
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.host),
@@ -76,18 +90,22 @@ export const viewport: Viewport = {
   themeColor: [
     {
       media: '(prefers-color-scheme: light)',
-      color: '#fefffe'
+      color: '#fcfcfa'
     },
     {
       media: '(prefers-color-scheme: dark)',
-      color: '#2d3439'
+      color: '#0e0e0d'
     }
   ]
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html
+      lang='en'
+      className={`${serif.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <Providers>{children}</Providers>
       </body>
