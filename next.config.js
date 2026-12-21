@@ -20,6 +20,12 @@ export default {
   async redirects() {
     return [
       {
+        // the root Notion page's title slug duplicates the homepage
+        source: '/nathaniel-louis-tisuela',
+        destination: '/',
+        permanent: true
+      },
+      {
         source: '/missions-donate',
         destination:
           'https://renewalsv.churchcenter.com/giving/to/nate-tisuela-guatemala-stm-2026',

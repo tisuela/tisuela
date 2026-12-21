@@ -45,15 +45,31 @@ export default siteConfig({
   //   '/foo': '067dd719a912471ea9a3ac10710e7fdf',
   //   '/bar': '0be6efce9daf42688f65c76b89f8eb27'
   // }
-  pageUrlOverrides: null,
+  //
+  // /tabs and /aaah sit two levels below the root page, deeper than the site map
+  // crawl, so they only resolve when pinned here
+  pageUrlOverrides: {
+    '/tabs': '4fae8f39125b46a0a61d0667de917700',
+    '/aaah': '4b331b071fd945da8f325af44c9dae0b'
+  },
+
+  isSearchEnabled: false,
 
   // whether to use the default notion navigation style or a custom one with links to
   // important pages
   navigationStyle: 'custom',
   navigationLinks: [
     {
+      title: 'Library',
+      pageId: '8b391484ef9841c0af890e1a9a792041'
+    },
+    {
       title: 'Missions',
       pageId: '35ea1f3d681d80b3bbf6d3ca8af17eec'
+    },
+    {
+      title: 'Projects',
+      pageId: '5b6b9eb1582c4339970ad54fe508c0e2'
     }
   ]
 })
