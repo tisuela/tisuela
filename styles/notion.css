@@ -423,3 +423,18 @@
   color: var(--color-muted);
   font-feature-settings: 'tnum';
 }
+
+/* Long file names: let the flex row shrink so the title's ellipsis applies */
+.notion-file-link,
+.notion-file-info,
+.notion-file-title {
+  min-width: 0;
+}
+
+.notion-file-info {
+  flex: 1;
+}
+
+.notion-file-size {
+  flex-shrink: 0;
+}
