@@ -21,7 +21,8 @@ export interface PageMetadataInfo {
 export function getPageMetadataInfo({
   site,
   recordMap,
-  pageId
+  pageId,
+  siteMapPageIds
 }: PageProps): PageMetadataInfo {
   const keys = Object.keys(recordMap?.block || {})
   const block = getBlockValue(recordMap?.block?.[keys[0]!])
@@ -48,7 +49,11 @@ export function getPageMetadataInfo({
   const socialImageUrl = getSocialImageUrl(pageId) || image || undefined
   const canonicalPageUrl =
     !config.isDev && site && recordMap && pageId
-      ? getCanonicalPageUrl(site, recordMap)(pageId)
+      ? getCanonicalPageUrl(
+          site,
+          recordMap,
+          siteMapPageIds && new Set(siteMapPageIds)
+        )(pageId)
       : undefined
 
   return {

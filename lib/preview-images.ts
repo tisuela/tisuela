@@ -13,6 +13,12 @@ import { defaultPageCover, defaultPageIcon } from './config'
 import { db } from './db'
 import { mapImageUrl } from './map-image-url'
 
+// How long a request-time render waits for preview images. Each one means
+// downloading the full-size original, and without redis nothing is shared
+// between servers, so a cold render could otherwise blow the function timeout.
+const previewImageBudgetMs = 4000
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build'
+
 export async function getPreviewImageMap(
   recordMap: ExtendedRecordMap
 ): Promise<PreviewImageMap> {
@@ -22,20 +28,37 @@ export async function getPreviewImageMap(
     .concat([defaultPageIcon, defaultPageCover].filter(Boolean))
     .filter(Boolean)
 
-  const previewImagesMap = Object.fromEntries(
-    await pMap(
+  // Images that miss the budget render without a blur placeholder; their
+  // previews keep generating (memoized) for later renders. Builds wait.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = isBuild
+    ? undefined
+    : new Promise<null>((resolve) => {
+        timer = setTimeout(resolve, previewImageBudgetMs, null)
+      })
+
+  try {
+    const entries = await pMap(
       urls,
       async (url) => {
         const cacheKey = normalizeUrl(url)
-        return [cacheKey, await getPreviewImage(url, { cacheKey })]
+        const previewImage = getPreviewImage(url, { cacheKey })
+        return [
+          cacheKey,
+          await (deadline
+            ? Promise.race([previewImage, deadline])
+            : previewImage)
+        ] as const
       },
       {
         concurrency: 8
       }
     )
-  )
 
-  return previewImagesMap
+    return Object.fromEntries(entries)
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 async function createPreviewImage(

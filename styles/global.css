@@ -1,3 +1,90 @@
+/**
+ * Design tokens for the quiet-column design.
+ *
+ * Tokens live on :root (light) and .dark-mode (dark). next-themes sets
+ * .dark-mode on <html> before first paint, so never key styles off
+ * .light-mode: react-notion-x only applies that class after hydration.
+ */
+
+:root {
+  --font-serif-stack:
+    var(--font-serif), Georgia, 'Times New Roman', serif, 'Apple Color Emoji',
+    'Segoe UI Emoji';
+  --font-sans-stack:
+    var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono-stack:
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-bg: #fcfcfa;
+  --color-text: #1a1a18;
+  --color-muted: #6f6f6a;
+  --color-hairline: #e6e4de;
+  --color-rule: #cfccc4;
+  --color-subtle: #f3f2ee;
+  --color-accent: #8a5a2b;
+  --color-accent-soft: rgb(138 90 43 / 0.16);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --column-width: 640px;
+  --column-padding: 24px;
+
+  /* react-notion-x variables, remapped onto the tokens above */
+  --notion-font: var(--font-serif-stack);
+  --fg-color: var(--color-text);
+  --fg-color-0: var(--color-hairline);
+  --fg-color-1: var(--color-hairline);
+  --fg-color-2: var(--color-muted);
+  --fg-color-3: var(--color-muted);
+  --fg-color-4: var(--color-text);
+  --fg-color-5: var(--color-subtle);
+  --fg-color-6: var(--color-text);
+  --fg-color-7: var(--color-muted);
+  --fg-color-icon: var(--color-text);
+  --bg-color: var(--color-bg);
+  --bg-color-0: var(--color-hairline);
+  --bg-color-1: var(--color-subtle);
+  --bg-color-2: var(--color-subtle);
+  --select-color-0: var(--color-accent);
+  --select-color-1: var(--color-accent-soft);
+  --select-color-2: var(--color-subtle);
+}
+
+.dark-mode {
+  --color-bg: #0e0e0d;
+  --color-text: #eceae4;
+  --color-muted: #9a978e;
+  --color-hairline: #262622;
+  --color-rule: #3a3a35;
+  --color-subtle: #181816;
+  --color-accent: #c08a55;
+  --color-accent-soft: rgb(192 138 85 / 0.22);
+
+  --fg-color: var(--color-text);
+  --fg-color-0: var(--color-hairline);
+  --fg-color-1: var(--color-hairline);
+  --fg-color-2: var(--color-muted);
+  --fg-color-3: var(--color-muted);
+  --fg-color-4: var(--color-text);
+  --fg-color-5: var(--color-subtle);
+  --fg-color-6: var(--color-text);
+  --fg-color-7: var(--color-muted);
+  --fg-color-icon: var(--color-text);
+  --bg-color: var(--color-bg);
+  --bg-color-0: var(--color-hairline);
+  --bg-color-1: var(--color-subtle);
+  --bg-color-2: var(--color-subtle);
+  --select-color-0: var(--color-accent);
+  --select-color-1: var(--color-accent-soft);
+  --select-color-2: var(--color-subtle);
+}
+
+@media only screen and (max-width: 600px) {
+  :root {
+    --column-padding: 20px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -13,13 +100,26 @@ html {
   margin: 0;
 }
 
+html {
+  background: var(--color-bg);
+  color-scheme: light;
+}
+
+html.dark-mode {
+  color-scheme: dark;
+}
+
 body {
-  --notion-font:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
-    'Helvetica Neue', 'Noto Sans', sans-serif;
-  font-family: var(--notion-font);
+  font-family: var(--font-serif-stack);
+  color: var(--color-text);
+  background: var(--color-bg);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent-soft);
 }
 
 .static-tweet blockquote {
@@ -33,26 +133,4 @@ body {
 .static-tweet-emoji {
   height: 1.2em !important;
   width: 1.2em !important;
-}
-
-.searchInput {
-  color: var(--fg-color);
-  caret-color: var(--fg-color);
-}
-
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-  background-color: #f5f5f5;
-  background-color: var(--bg-color-1);
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-  background-color: var(--fg-color-1);
-}
-
-::-webkit-scrollbar-track {
-  background-color: var(--bg-color);
 }

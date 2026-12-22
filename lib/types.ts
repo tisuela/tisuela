@@ -14,6 +14,11 @@ export interface PageProps {
   recordMap?: ExtendedRecordMap
   pageId?: string
   error?: PageError
+  /**
+   * Compact IDs of the pages in the site map, which resolve by bare slug.
+   * Links to any other page carry the page ID (see lib/map-page-url.ts).
+   */
+  siteMapPageIds?: string[]
 }
 
 export interface ExtendedTweetRecordMap extends ExtendedRecordMap {

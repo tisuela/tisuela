@@ -1,7 +1,5 @@
 // used for rendering equations (optional)
 import 'katex/dist/katex.min.css'
-// used for code syntax highlighting (optional)
-import 'prismjs/themes/prism-coy.css'
 // core styles shared by all of react-notion-x (required)
 import 'react-notion-x/styles.css'
 // global styles shared across the entire site
@@ -14,9 +12,37 @@ import '@/styles/prism-theme.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import localFont from 'next/font/local'
+
 import * as config from '@/lib/config'
 
 import { Providers } from './providers'
+
+// Newsreader and Inter (SIL Open Font License), latin subset, self-hosted from
+// app/fonts so builds and dev don't depend on reaching Google Fonts.
+const serif = localFont({
+  src: [
+    {
+      path: './fonts/newsreader-latin.woff2',
+      weight: '200 800',
+      style: 'normal'
+    },
+    {
+      path: './fonts/newsreader-latin-italic.woff2',
+      weight: '200 800',
+      style: 'italic'
+    }
+  ],
+  variable: '--font-serif',
+  display: 'swap'
+})
+
+const sans = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '100 900',
+  variable: '--font-sans',
+  display: 'swap'
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.host),
@@ -76,18 +102,22 @@ export const viewport: Viewport = {
   themeColor: [
     {
       media: '(prefers-color-scheme: light)',
-      color: '#fefffe'
+      color: '#fcfcfa'
     },
     {
       media: '(prefers-color-scheme: dark)',
-      color: '#2d3439'
+      color: '#0e0e0d'
     }
   ]
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html
+      lang='en'
+      className={`${serif.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <Providers>{children}</Providers>
       </body>

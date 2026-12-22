@@ -1,125 +1,107 @@
-/* prism theme adjustments */
+/**
+ * Quiet syntax theme: near-monochrome, keywords in the accent, strings and
+ * numbers in a second muted tone. Built on the tokens in global.css.
+ */
+
+:root {
+  --code-string: #5f6b3a;
+  --code-number: #7a4e6b;
+}
+
+.dark-mode {
+  --code-string: #a9b27e;
+  --code-number: #c49ab6;
+}
 
 .notion-code {
-  background-color: rgba(249, 250, 251, 1);
-  border: 1px solid rgba(229, 231, 235, 1);
-  border-radius: 0.375rem;
-  padding: 1.5em !important;
+  background-color: var(--color-subtle);
+  border: 1px solid var(--color-hairline);
+  border-radius: 6px;
+  padding: 1.25em !important;
 }
 
-.dark-mode .notion-code {
-  background-color: rgba(17, 24, 39, 1);
-  border-color: rgba(55, 65, 81, 1);
+.notion-code code {
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  word-wrap: normal;
+  tab-size: 2;
+  hyphens: none;
 }
+
 .notion code {
-  color: rgba(31, 41, 55, 1);
+  color: var(--color-text);
+  font-family: var(--font-mono-stack);
+  font-size: 14px;
+  line-height: 1.6;
   border: 0 none !important;
   box-shadow: none !important;
   background: none !important;
   padding: 0 !important;
-}
-.dark-mode .notion code {
-  color: rgba(229, 231, 235, 1);
-}
-
-.dark-mode .notion .notion-inline-code {
-  background: rgb(71, 76, 80) !important;
-  color: #ff4081;
-  padding: 0.2em 0.4em !important;
+  text-shadow: none !important;
 }
 
 .notion .notion-inline-code {
-  color: #ff4081;
-  background: rgba(127, 122, 107, 0.1) !important;
-  padding: 0.2em 0.4em !important;
+  color: var(--color-text);
+  background: var(--color-subtle) !important;
+  border: 1px solid var(--color-hairline) !important;
+  border-radius: 4px;
+  padding: 0.1em 0.35em !important;
+  font-family: var(--font-mono-stack);
+  font-size: 0.85em;
 }
 
-.token.cdata,
+.token.comment,
+.token.prolog,
 .token.doctype,
-.token.prolog {
-  color: rgba(55, 65, 81, 1);
+.token.cdata {
+  color: var(--color-muted);
+  font-style: italic;
 }
-.token.comment {
-  color: #5b9b4c;
-}
-.dark-mode .token.cdata,
-.dark-mode .token.doctype,
-.dark-mode .token.prolog {
-  color: rgba(209, 213, 219, 1);
-}
-.token.punctuation {
-  color: rgba(55, 65, 81, 1);
-}
-.dark-mode .token.punctuation {
-  color: rgba(209, 213, 219, 1);
-}
-.token.boolean,
-.token.constant,
-.token.deleted,
-.token.number,
-.token.property,
-.token.symbol,
-.token.tag {
-  color: rgba(16, 185, 129, 1);
-}
-.token.attr-name,
-.token.builtin,
-.token.char,
-.token.inserted,
-.token.selector,
-.token.string {
-  color: rgba(139, 92, 246, 1);
-}
-.language-css .token.string,
-.style .token.string,
-.token.entity,
-.token.operator,
-.token.url {
-  color: rgba(245, 158, 11, 1);
-}
-.token.atrule,
-.token.attr-value,
-.token.keyword {
-  color: rgba(59, 130, 246, 1);
-}
-.token.class-name,
-.token.function {
-  color: rgba(236, 72, 153, 1);
-}
-.token.important,
-.token.regex,
-.token.variable {
-  color: rgba(245, 158, 11, 1);
-}
-code[class*='language-'],
-pre[class*='language-'] {
-  color: rgba(31, 41, 55, 1);
-}
-.dark-mode code[class*='language-'],
-.dark-mode pre[class*='language-'] {
-  color: rgba(249, 250, 251, 1);
-}
-pre::-webkit-scrollbar {
-  display: none;
-}
-pre {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+
+.token.punctuation,
 .token.operator,
 .token.entity,
 .token.url,
-.token.variable {
+.token.variable,
+.token.class-name,
+.token.function {
+  color: var(--color-text);
   background: none;
 }
 
-pre[class*='language-'] > code {
-  border-left: 0 none !important;
-  box-shadow: none !important;
-  background: none !important;
+.token.atrule,
+.token.keyword,
+.token.important,
+.token.regex {
+  color: var(--color-accent);
 }
 
-pre[class*='language-']:before,
-pre[class*='language-']:after {
-  display: none !important;
+.token.string,
+.token.char,
+.token.attr-value,
+.token.inserted,
+.token.selector,
+.token.builtin {
+  color: var(--code-string);
+}
+
+.token.boolean,
+.token.constant,
+.token.number,
+.token.property,
+.token.symbol,
+.token.tag,
+.token.deleted,
+.token.attr-name {
+  color: var(--code-number);
+}
+
+.token.important,
+.token.bold {
+  font-weight: 600;
+}
+
+.token.italic {
+  font-style: italic;
 }

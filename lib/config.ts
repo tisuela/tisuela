@@ -86,10 +86,15 @@ export const defaultPageCoverPosition: number = getSiteConfig(
 )
 
 // Optional whether or not to enable support for LQIP preview images
-export const isPreviewImageSupportEnabled: boolean = getSiteConfig(
+// Set DISABLE_PREVIEW_IMAGES=true to skip LQIP generation, e.g. for local dev
+// on a slow connection where fetching every image would stall each request.
+const isPreviewImageSupportConfigured: boolean = getSiteConfig(
   'isPreviewImageSupportEnabled',
   false
 )
+export const isPreviewImageSupportEnabled: boolean =
+  isPreviewImageSupportConfigured &&
+  process.env.DISABLE_PREVIEW_IMAGES !== 'true'
 
 // Optional whether or not to include the Notion ID in page URLs or just use slugs
 export const includeNotionIdInUrls: boolean = getSiteConfig(

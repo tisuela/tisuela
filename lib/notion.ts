@@ -45,6 +45,12 @@ const getNavigationLinkPages = pMemoize(
 export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
   let recordMap = await notion.getPage(pageId)
 
+  // Preview images for this page's own images only, not the covers and cards
+  // of the nav pages merged in below (those aren't rendered here)
+  const previewImageMap = isPreviewImageSupportEnabled
+    ? await getPreviewImageMap(recordMap)
+    : undefined
+
   if (navigationStyle !== 'default') {
     // ensure that any pages linked to in the custom navigation header have
     // their block info fully resolved in the page record map so we know
@@ -60,8 +66,7 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
     }
   }
 
-  if (isPreviewImageSupportEnabled) {
-    const previewImageMap = await getPreviewImageMap(recordMap)
+  if (previewImageMap) {
     ;(recordMap as any).preview_images = previewImageMap
   }
 
