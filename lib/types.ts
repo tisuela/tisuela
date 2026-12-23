@@ -71,6 +71,5 @@ export interface NotionPageInfo {
   image?: string
   imageObjectPosition?: string
   author?: string
-  authorImage?: string
   detail?: string
 }
