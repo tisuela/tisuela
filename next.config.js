@@ -14,7 +14,10 @@ export default {
       { protocol: 'https', hostname: 'img.shields.io' },
       { protocol: 'https', hostname: 'dev-to-uploads.s3.amazonaws.com' }
     ],
-    formats: ['image/avif', 'image/webp'],
+    // One format and a long cache keep Vercel image optimization usage down;
+    // Notion images rarely change
+    formats: ['image/webp'],
+    minimumCacheTTL: 2678400, // 31 days
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
   },
