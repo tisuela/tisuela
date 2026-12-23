@@ -110,7 +110,12 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
-      fonts
+      fonts,
+      // let the CDN keep it: rendering takes a few seconds and link
+      // unfurlers re-fetch often
+      headers: {
+        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800'
+      }
     }
   )
 }
