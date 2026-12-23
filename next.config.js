@@ -1,5 +1,9 @@
 export default {
   staticPageGenerationTimeout: 300,
+  // fonts read from disk by the social image route
+  outputFileTracingIncludes: {
+    '/api/social-image': ['./assets/fonts/**']
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.notion.so' },
